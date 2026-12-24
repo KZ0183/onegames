@@ -19,8 +19,10 @@ body{color:var(--ink);font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif
 button,a.b{font:inherit;color:inherit;cursor:pointer;text-decoration:none;text-align:center;display:block}
 button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 main{max-width:460px;height:100vh;height:100dvh;min-height:430px;margin:0 auto;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))}
-#say{flex:none;min-height:98px;display:flex;align-items:center;padding:10px 14px;background:var(--ink);color:#221a18;border-radius:4px;font-size:16px;line-height:1.6;white-space:pre-line;z-index:1}
-#stage{flex:1;min-height:0;position:relative;margin:10px -14px}
+#say{position:relative;margin-top:auto;flex:none;min-height:98px;display:flex;align-items:center;padding:10px 14px;background:var(--ink);color:#221a18;border-radius:4px;font-size:16px;line-height:1.6;white-space:pre-line;z-index:1}
+#stage{flex:0 1 auto;min-height:0;width:calc(100% + 28px);aspect-ratio:6/5;position:relative;margin:10px -14px}
+#ttl{display:none;margin:auto 0;padding:8px 0;text-align:center;font-size:25px;line-height:1.5;letter-spacing:.04em}
+@media(min-height:690px){#ttl{display:block}#ttl+#say{margin-top:0}}
 #scene{position:absolute;inset:0;width:100%;height:100%;display:block}
 #human,#crane,#hey,#eye{transition:opacity .12s}
 .work #human,.gone #human,main:not(.work) #crane,#hey,#eye{opacity:0}
@@ -38,6 +40,7 @@ main{max-width:460px;height:100vh;height:100dvh;min-height:430px;margin:0 auto;p
 .do-h #human{animation:sway .7s}@keyframes sway{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 #fea{opacity:0}.do-h #fea,.do-u #fea{animation:fall 1.5s ease-in}
 @keyframes fall{0%{opacity:1;transform:translate(0,0)}35%{transform:translate(-22px,38px) rotate(-30deg)}70%{opacity:1;transform:translate(10px,84px) rotate(25deg)}100%{opacity:0;transform:translate(-8px,112px)}}
+#say::after{content:"";position:absolute;left:36%;top:100%;border:9px solid transparent;border-top:12px solid var(--ink);border-bottom:0}
 .bar{position:absolute;left:14px;right:14px;bottom:0;display:flex;align-items:center;font-size:14px}
 .bar span{margin-left:auto}
 #pct{font-size:20px;font-variant-numeric:tabular-nums}
@@ -60,6 +63,7 @@ main{max-width:460px;height:100vh;height:100dvh;min-height:430px;margin:0 auto;p
 @media(prefers-reduced-motion:reduce){.work #crane,#human,#fea{animation:none!important}#slit{transition:none}}
 </style></head><body>
 <main id="m">
+<h1 id="ttl">いつまでも織り上がらない<br>鶴の恩返し</h1>
 <div id="say" aria-live="polite"></div>
 <div id="stage"><svg id="scene" viewBox="0 0 360 300" preserveAspectRatio="xMidYMax meet" role="img" aria-label="障子の向こうで機を織る影">
 <defs>
