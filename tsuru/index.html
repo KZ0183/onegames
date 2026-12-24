@@ -27,6 +27,8 @@ main{max-width:460px;height:100vh;height:100dvh;min-height:430px;margin:0 auto;p
 .work.startle #crane{animation:none;transform:translateY(-6px)}
 .startle #hey,.startle #eye{opacity:1}
 @keyframes tap{50%{transform:translate(4px,3px)}}
+#go{opacity:0}.away #go{animation:go 1.5s ease-in}
+@keyframes go{0%{opacity:1;transform:translate(90px,110px) scale(.5)}100%{opacity:1;transform:translate(330px,-60px) scale(1.1)}}
 .t{display:none}.s1 .t1,.s2 .t2,.s3 .t3{display:inline}
 #slit{transform:scaleX(0);transform-origin:180px 0;transition:transform .22s}
 .peek #slit{transform:none}
@@ -73,6 +75,7 @@ main{max-width:460px;height:100vh;height:100dvh;min-height:430px;margin:0 auto;p
 <g id="human" fill="#2b1a16"><g class="t t1"><path d="M112 178C84 170 66 176 50 190C70 188 78 192 62 202C84 200 100 202 116 200z"/></g><path d="M136 60C126 48 142 40 150 50C166 50 172 62 170 76C170 88 162 95 152 95C138 95 130 86 130 74C122 76 120 64 136 60z"/><path d="M144 92H160L162 102C176 108 184 126 184 146L212 184C220 196 212 204 198 204H104C94 204 94 194 102 186C116 164 116 112 144 102z"/><path d="M160 112L212 128L211 138L200 140L192 172L170 150z"/><g class="t t2"><path d="M168 66L206 76L168 82z"/></g><g class="t t3"><path d="M138 52Q152 36 166 52L160 58H144z" fill="#d8402f"/><path d="M194 142L214 160L200 158L212 176L192 170z"/></g></g>
 <g id="fea"><path d="M196 92Q212 98 206 120Q194 112 196 92z" fill="#fff" stroke="#2b1a16" stroke-width="1.5"/></g>
 <g id="crane" fill="#2b1a16"><path d="M112 140C80 142 62 164 54 192C70 182 74 186 70 200C86 184 96 182 118 176z"/><path d="M100 176C96 146 124 110 160 112C176 130 158 170 128 178C114 182 104 182 100 176z"/><path d="M152 124C186 108 128 92 158 56" fill="none" stroke="#2b1a16" stroke-width="10" stroke-linecap="round"/><circle cx="160" cy="54" r="11"/><path d="M168 47L208 60L166 62z"/><path d="M152 44Q160 34 169 45z" fill="#d8402f"/><path d="M134 128C158 106 184 116 212 112L204 122L214 126L200 132L206 140C184 146 160 160 138 152z"/><path d="M122 176L114 204M138 174L142 204" stroke="#2b1a16" stroke-width="4"/><circle id="eye" cx="162" cy="53" r="5" fill="#fff"/></g>
+<g id="go"></g>
 <g id="hey" fill="#c8372d"><path d="M118 24H130L126 48H122z"/><circle cx="124" cy="56" r="4"/></g>
 <g stroke="#2a1c17" stroke-width="3" opacity=".9"><path d="M73 14V206M127 14V206M233 14V206M287 14V206M20 62H340M20 110H340M20 158H340"/><path stroke-width="9" d="M180 10V210"/></g>
 <g id="slit"><rect x="125" y="14" width="110" height="192" fill="#07070c"/><svg id="face" x="125" y="14" width="110" height="192" viewBox="0 0 110 192"></svg></g>
@@ -83,6 +86,7 @@ main{max-width:460px;height:100vh;height:100dvh;min-height:430px;margin:0 auto;p
 
 <section class="ov" id="oh" hidden role="dialog" aria-modal="true" aria-label="ヒント"><h2>ヒント</h2><ul id="hl"></ul><button class="b go" id="hn">次のヒントを見る</button><button class="b tx" id="hx">とじる</button></section>
 <section class="ov" id="od" hidden role="dialog" aria-modal="true" aria-label="待てない人診断"><img id="di" alt=""><p>鶴は、あなたの留守を待っています。</p><a class="b go" id="dp" target="_blank" rel="noopener">診断結果をポスト</a><button class="b" id="ds">画像を保存・共有</button><button class="b tx" id="dx">鶴のところへ戻る</button></section>
+<section class="ov" id="oo" hidden role="dialog" aria-modal="true" aria-label="鶴は飛び去りました"><img id="oi" alt=""><p id="ot"></p><a class="b go" id="op" target="_blank" rel="noopener">逃げられたとポスト</a><div class="two"><button class="b" id="or">もう一度、鶴を助ける</button><button class="b" id="os">画像を保存・共有</button></div></section>
 <section class="ov" id="oe" hidden role="dialog" aria-modal="true" aria-label="織り上がりました"><img id="ei" alt=""><p id="et"></p><a class="b go" id="ep" target="_blank" rel="noopener">反物をポスト</a><div class="two"><button class="b" id="em">続きを織ってもらう</button><button class="b" id="es">画像を保存・共有</button></div><button class="b tx" id="ex">最初からやり直す</button></section>
 </main>
 <script>
@@ -96,25 +100,24 @@ const get=k=>{try{return localStorage.getItem('tsuru_'+k)}catch(e){return null}}
 const put=(k,v)=>{try{v===null?localStorage.removeItem('tsuru_'+k):localStorage.setItem('tsuru_'+k,v)}catch(e){}};
 
 // len は織れた量。画面を離れていたミリ秒がそのまま入る
-let len=Math.max(0,+get('len')||0),done=get('done')==='1',hints=0,posted=false;
-let leftAt=+get('left')||+get('seen')||0; // 離れた記録が残らずに閉じられた場合は、最後に見えていた時刻を使う
-let total={u:0,h:0,p:0};try{Object.assign(total,JSON.parse(get('total')||'{}'))}catch(e){}
-let run=[],idx={u:0,h:0,p:0},timers=[],idle=[];
-const count=()=>total.u+total.h+total.p,pct=()=>Math.min(100,len/NEED*100);
-const size=()=>{const c=len/1000*SUN;return c<100?Math.floor(c)+'cm':c<10000?(c/100).toFixed(1)+'m':c<1e5?Math.floor(c/100)+'m':(c/1e5).toFixed(1)+'km'};
+let len=Math.max(0,+get('len')||0),done=get('done')==='1',out=get('out')==='1',lost=+get('lost')||0,hints=0,posted=false;
+let leftAt=out?0:+get('left')||+get('seen')||0; // 離れた記録が残らずに閉じられた場合は、最後に見えていた時刻を使う
+let total={u:0,h:0};try{Object.assign(total,JSON.parse(get('total')||'{}'))}catch(e){}
+let run=[],idx={u:0,h:0},timers=[],idle=[];
+const count=()=>total.u+total.h,pct=()=>Math.min(100,len/NEED*100);
+const size=(v=len)=>{const c=v/1000*SUN;return c<100?Math.floor(c)+'cm':c<10000?(c/100).toFixed(1)+'m':c<1e5?Math.floor(c/100)+'m':(c/1e5).toFixed(1)+'km'};
 const later=(f,ms)=>timers.push(setTimeout(f,ms));
 const lock=b=>document.querySelectorAll('.acts button').forEach(e=>{e.disabled=b});
-const stop=()=>{timers.forEach(clearTimeout);timers=[];m.classList.remove('work','startle','peek','gone','do-u','do-h');lock(false)};
+const stop=()=>{timers.forEach(clearTimeout);timers=[];m.classList.remove('work','startle','peek','gone','away','do-u','do-h');lock(false)};
 const say=t=>{$('say').textContent=t};
-const open_=()=>['oh','od','oe'].some(i=>!$(i).hidden);
+const open_=()=>['oh','od','oe','oo'].some(i=>!$(i).hidden);
 
 // 最後の一本まで行ったら、そこで止まる
 const LINES={
 u:['そんなに見つめられると、\n手が止まってしまいます。','急かすと早くなる鶴を、\nご覧になったことは？','あの、お仕事とか、\nないんですか。','まだいらっしゃる。\n……恩を、返しづらいです。','画面の明かりで、\nお顔が丸見えですよ。','正直に申しますと、\n罠のほうが、静かでした。'],
-h:['うれしいです。\nでも、手は動きません。','もっと言ってください。\n織りませんけど。','お気持ちだけで。\nできれば、お気持ちだけで。','優しい方ですね。優しい方は、\nそっとしておいてくれます。','そのお言葉、\n障子の裏に書いておきます。\n織らずに。'],
-p:['見ましたね。\n……少し、ほどけました。','いま、くちばしを\n見ましたか。\n……寝ぐせです。','あれほど申しましたのに。\n糸を戻します。','もう、入ってきます？']};
-// 布がまだ無いときに、のぞかれた場合
-const NONE=['まだ何もないのに、\nのぞくんですね。','いま、くちばしを\n見ましたか。\n……寝ぐせです。','何度見ても、\n何もありませんよ。','もう、入ってきます？'];
+h:['うれしいです。\nでも、手は動きません。','もっと言ってください。\n織りませんけど。','お気持ちだけで。\nできれば、お気持ちだけで。','優しい方ですね。優しい方は、\nそっとしておいてくれます。','そのお言葉、\n障子の裏に書いておきます。\n織らずに。']};
+// のぞいたら終わり。何度目かで、台詞と顔が変わる
+const SEEN=[['見ましたね。','stare'],['また、見ましたね。','hide'],['もう、わざとですね。','close']];
 const HINT=['鶴が気にしているのは、障子ではなく、あなたです。','指を止めても、障子を閉めても、あなたはまだ、ここにいます。','いったん、ホームに戻って、お茶でもどうぞ。'];
 
 // ---- 鶴の顔（のぞいたときと、診断の画像で使う）
@@ -131,9 +134,9 @@ function face(k){
   const wing=`<path d="M0 192C-4 130 6 86 36 62L44 74L54 62L58 78L70 70L70 86L82 84L76 100L86 104C70 130 70 160 74 192z" fill="${w}" stroke="${d}" stroke-width="3" stroke-linejoin="round"/><path d="M30 96L26 192M48 92L46 192M62 104L60 192" stroke="${d}" stroke-width="2" opacity=".5"/>`;
   return body+E+beak+(k==='stare'?thread:k==='hide'?wing:'')}
 
-// ---- 反物の柄：いちばん多かった手で決まる
+// ---- 反物の柄：多かった手で決まる。手を出さなければ、逃げられたことがあるかで決まる
 const CLOTH={u:['朱の矢絣','#c8372d','#f7efe0'],h:['藍の青海波','#27508c','#f7efe0'],p:['紫の蛇の目','#6b3f8a','#f7efe0'],n:['白金の市松','#e2cf97','#fffdf6']};
-const top_=()=>count()?['u','h','p'].sort((a,b)=>total[b]-total[a])[0]:'n';
+const top_=()=>count()?(total.h>total.u?'h':'u'):lost?'p':'n';
 function tile(k){const[,c,b]=CLOTH[k],bg=`<path fill="${b}" d="M0 0h24v24H0z"/>`;
   return bg+(k==='u'?`<path fill="${c}" d="M0 0L6 6V18L0 12zM12 0L6 6V18L12 12zM12 12L18 18V24H12zM24 12L18 18V24H24zM12 0H18V6zM24 0H18V6z"/>`
    :k==='h'?`<g fill="${b}" stroke="${c}" stroke-width="1.6">${[[0,12],[24,12],[12,24],[0,36],[24,36]].map(([x,y])=>[12,8,4].map(r=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')).join('')}</g>`
@@ -151,9 +154,9 @@ function look(){const n=count();m.classList.toggle('s1',n>=2);m.classList.toggle
 function wait(){idle.forEach(clearTimeout);idle=[[10000,'……じっと、見ていますね。'],[25000,'目を閉じても、分かります。\nまだ、そこにいますね。']].map(([ms,t],i)=>setTimeout(()=>{if(document.hidden||open_())return;say(t);if(i)$('hint').hidden=false},ms))}
 
 // ---- 画面を離れた時間だけ、鶴は織る
-function leave(){if(!leftAt){leftAt=Date.now();put('left',leftAt)}}
+function leave(){if(!leftAt&&!out){leftAt=Date.now();put('left',leftAt)}}
 function back(){
-  if(!leftAt)return false;
+  if(!leftAt||out)return false;
   const ms=Date.now()-leftAt,told=posted;leftAt=0;posted=false;put('left',null);put('seen',Date.now());
   if(ms<1000)return false;
   const first=!done;len+=ms;put('len',len);
@@ -165,26 +168,33 @@ function back(){
   later(()=>{m.classList.add('startle');say('……！')},1800);
   later(()=>{
     m.classList.remove('work','startle');
-    if(done){m.classList.add('gone');say(told?'言いふらしていらっしゃる\nあいだに、織れました。':!first?'続きも、織れました。':total.p?total.p+'回、見ましたね。\n……知っていて、織りました。':'見ないでいてくれたのは、\nあなたが初めてです。');later(end,2000);return}
+    if(done){m.classList.add('gone');say(told?'言いふらしていらっしゃる\nあいだに、織れました。':!first?'続きも、織れました。':lost?'今度は、見ませんでしたね。\n……待っていました。':'見ないでいてくれたのは、\nあなたが初めてです。');later(end,2000);return}
     lock(false);wait();
     say(told?'言いふらしていらっしゃる\nあいだに、少し織れました。':ms<5000?'早っ。\n……いえ、お早いお帰りで。':len>NEED*.7?'あと少しだったのに。\nもうひとまわり、いかがですか。':'お、お帰りでしたか。\n……何か、見ました？')},2700);
   return true}
 document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
 addEventListener('pagehide',leave);
 addEventListener('pageshow',e=>{if(e.persisted)back()});
-setInterval(()=>{if(!document.hidden&&!leftAt)put('seen',Date.now())},1000);
+setInterval(()=>{if(!document.hidden&&!leftAt&&!out)put('seen',Date.now())},1000);
 
 // ---- 手を出す（どれも織り上がりには近づかない）
 document.querySelector('.acts').onclick=e=>{
-  const a=e.target.dataset.a;if(!a)return;
+  const a=e.target.dataset.a;if(!a||out)return;
+  if(a==='p')return peek();
   stop();total[a]++;put('total',JSON.stringify(total));run.push({a,t:Date.now()});
   const i=Math.min(idx[a]++,LINES[a].length-1);
-  say(a==='p'&&len<1?NONE[i]:LINES[a][i]);
-  if(a==='p'){$('face').innerHTML=face(i===0?'stare':i<3?'hide':'close');m.classList.add('peek');lock(true);len=Math.max(0,len-2000);put('len',len);grow(500);later(()=>{m.classList.remove('peek');lock(false)},1800)}
-  else{void m.offsetWidth;m.classList.add('do-'+a)}
+  say(LINES[a][i]);void m.offsetWidth;m.classList.add('do-'+a);
   look();wait();
-  if(run.length>=PER){lock(true);later(()=>{lock(false);diagnose()},a==='p'?2100:1600)}
+  if(run.length>=PER){lock(true);later(()=>{lock(false);diagnose()},1600)}
 };
+
+// ---- のぞいたら一発で終わり。鶴は反物ごと飛び去る
+function peek(){
+  out=true;lost++;const[t,f]=SEEN[Math.min(lost,SEEN.length)-1];
+  put('out','1');put('lost',lost);put('left',null);put('seen',null);
+  idle.forEach(clearTimeout);run=[];lock(true);say(t);$('face').innerHTML=face(f);m.classList.add('peek');
+  later(()=>{m.classList.remove('peek');m.classList.add('gone','away');say('……もう、ここには\nいられません。');$('cr').setAttribute('height',0)},1700);
+  later(fled,3200)}
 
 // ---- ヒント
 function drawHints(){$('hl').textContent='';HINT.slice(0,hints).forEach(t=>{const l=document.createElement('li');l.textContent=t;$('hl').appendChild(l)});$('hn').hidden=hints>=HINT.length}
@@ -206,14 +216,12 @@ const post=t=>'https://x.com/intent/post?'+new URLSearchParams({text:t+'\n\n'+TA
 const DX={
 u6:['催促の化身','六回とも、急かしました。','鶴にも、労働基準があります。','tired'],
 h6:['ほめ殺し','六回とも、ほめました。','鶴は一寸も伸びませんでした。','shy'],
-p6:['障子の天敵','六回とも、のぞきました。','昔話を読んだことは？','close'],
 u:['納期の鬼','急かす手が、止まりません。','相手は、恩返しの途中です。','tired'],
 h:['圧の強い応援団','応援という名の、催促です。','鶴は気づいています。','shy'],
-p:['約束を守れない人','「見ないで」と言われたのに。','むしろ、言われたからですね。','hide'],
 alt:['情緒が忙しい人','同じことを、二度続けられません。','鶴のほうが疲れています。','tired'],
-avg:['全部やる人','急かし、ほめ、のぞきました。','「待つ」だけが、ありません。','side']};
-function kind(r){const n={u:0,h:0,p:0};r.forEach(k=>n[k]++);const top=['u','h','p'].sort((a,b)=>n[b]-n[a])[0];
-  if(n[top]===r.length)return top+'6';if(r.every((k,i)=>!i||k!==r[i-1]))return'alt';return n[top]>r.length*.6?top:n.u&&n.h&&n.p?'avg':top}
+avg:['飴とムチの人','急かして、ほめて、また急かす。','「待つ」だけが、ありません。','side']};
+function kind(r){const u=r.filter(k=>k==='u').length,h=r.length-u;
+  return!h?'u6':!u?'h6':r.every((k,i)=>!i||k!==r[i-1])?'alt':u===h?'avg':u>h?'u':'h'}
 async function diagnose(){
   const r=run,ks=r.map(q=>q.a),d=DX[kind(ks)],s=((r[r.length-1].t-r[0].t)/1000).toFixed(1),n=k=>ks.filter(q=>q===k).length,now=Math.floor(pct());run=[];
   const{c,x,T}=paper('#f3e3c0');
@@ -229,7 +237,7 @@ async function diagnose(){
   T('いつまでも織り上がらない',50,980,42,'#7a5a42');T('鶴の恩返し',50,1034,42,'#7a5a42');
   x.save();x.translate(960,960);x.rotate(-.14);x.strokeStyle='#c8372d';x.lineWidth=8;x.fillStyle='#f3e3c0';x.fillRect(-72,-72,144,144);x.strokeRect(-72,-72,144,144);T('鶴の',0,-8,52,'#c8372d','center');T('所見',0,50,52,'#c8372d','center');x.restore();
   $('di').src=c.toDataURL('image/png');$('di').alt='待てない人診断。「'+d[0]+'」。'+d[1]+d[2];tie($('ds'),c,'tsuru_shindan.png');
-  $('dp').href=post((n('p')?'「見ないで」と言われたのに、鶴を'+n('p')+'回のぞいた。':n('u')>=n('h')?'鶴を'+n('u')+'回急かしたら、手を止められた。':'鶴を'+n('h')+'回ほめたのに、一寸も織ってくれない。')+'\n診断は【'+d[0]+'】。\n\n布は、まだ'+now+'%。誰か織らせて。');
+  $('dp').href=post((n('u')>=n('h')?'鶴を'+n('u')+'回急かしたら、手を止められた。':'鶴を'+n('h')+'回ほめたのに、一寸も織ってくれない。')+'\n診断は【'+d[0]+'】。\n\n布は、まだ'+now+'%。誰か織らせて。');
   $('od').hidden=false}
 $('dp').onclick=()=>{posted=true};
 $('dx').onclick=()=>{$('od').hidden=true;wait()};
@@ -249,20 +257,39 @@ async function weave(){
   for(const y of[40,930]){const w=x.createLinearGradient(0,y,0,y+(y>99?80:36));w.addColorStop(0,'#e9c877');w.addColorStop(1,'#7a5320');x.fillStyle=w;x.fillRect(616,y,432,y>99?80:36)}
   T('見ないでいた分だけ',56,540,46,'#d9b45b');T(size(),48,690,150,'#fff','left',540);
   T(nm,56,780,62,'#f6efe0','left',540);
-  T(count()?'急かした'+total.u+'　ほめた'+total.h+'　のぞいた'+total.p:'一度も手を出さなかった',56,850,40,'#cfc8d6','left',540);
+  T(count()?'急かした'+total.u+'　ほめた'+total.h:lost?'前に'+lost+'回、逃げられた':'一度も手を出さなかった',56,850,40,'#cfc8d6','left',540);
   T('いつまでも織り上がらない',56,970,42,'#a9a7b5','left',540);T('鶴の恩返し',56,1026,42,'#a9a7b5');
   return{c,nm}}
 async function end(){
   const w=await weave();$('ei').src=w.c.toDataURL('image/png');$('ei').alt='鶴の反物、'+w.nm+'、長さ'+size();tie($('es'),w.c,'tsuru_tanmono.png');
   $('et').textContent=len>36e5?'ずいぶん長いお留守でしたね。':'見ないでいると、反物はもっと長くなります。';
-  $('ep').href=post('鶴の恩返し、反物が'+size()+'になった。\n\n'+(count()?'急かした'+total.u+'回・ほめた'+total.h+'回・のぞいた'+total.p+'回。':'一度も、手を出さなかった。')+'\n何をしたかは、鶴との約束なので言えません。');
+  $('ep').href=post('鶴の恩返し、反物が'+size()+'になった。\n\n'+(count()?'急かした'+total.u+'回・ほめた'+total.h+'回。':lost?'今度は、手を出さなかった。':'一度も、手を出さなかった。')+(lost?'\nその前に、'+lost+'回逃げられている。':'')+'\n何をしたかは、鶴との約束なので言えません。');
   $('oe').hidden=false}
-$('em').onclick=()=>{$('oe').hidden=true;stop();draw(pct());say('では、続きを。\n……分かっていますね？')};
-$('ex').onclick=()=>{done=false;len=0;leftAt=0;run=[];hints=0;posted=false;total={u:0,h:0,p:0};idx={u:0,h:0,p:0};['left','len','done','total'].forEach(k=>put(k,null));anim++;stop();draw(0);look();$('oe').hidden=true;hello()};
+// ---- 逃げられた画面
+async function fled(){
+  const has=len/1000*SUN>=1,{c,x,T}=paper('#f3e3c0');
+  x.fillStyle='#07070c';x.fillRect(620,60,410,720);
+  const f=await pic(face(SEEN[Math.min(lost,SEEN.length)-1][1]),110,192,410,716);if(f)x.drawImage(f,620,64,410,716);
+  x.strokeStyle='#2a1c17';x.lineWidth=18;x.strokeRect(620,60,410,720);
+  T('「決して、見ないで」',50,130,50,'#7a5a42');T('と、言われたのに。',50,200,50,'#7a5a42');
+  T('のぞいて、',46,370,112,'#221a18','left',540);T('逃げられた。',46,510,112,'#221a18','left',540);
+  T(has?'失った反物':'もらえた反物',50,640,46,'#7a5a42');T(has?size():'0cm',46,775,136,'#c8372d','left',540);
+  T(lost>1?'通算'+lost+'回目':'はじめての、裏切り',50,880,54,'#221a18');
+  T(NAME,50,1020,44,'#7a5a42');
+  x.save();x.translate(950,880);x.rotate(-.14);x.strokeStyle='#c8372d';x.lineWidth=9;x.strokeRect(-84,-84,168,168);T('恩',0,-8,68,'#c8372d','center');T('返せず',0,54,48,'#c8372d','center');x.restore();
+  $('oi').src=c.toDataURL('image/png');$('oi').alt='のぞいて、鶴に逃げられた。'+(has?'失った反物 '+size():'反物は0cm');tie($('os'),c,'tsuru_nigerareta.png');
+  $('ot').textContent=has?'鶴は、'+size()+'の反物ごと飛び去りました。':'鶴は、飛び去りました。';
+  $('op').href=post('「決して、見ないで」と言われたのに、のぞいた。\n'+(has?size()+'の反物ごと、鶴に逃げられた。':'一寸も織ってもらえないまま、鶴に逃げられた。')+(lost>1?'\n\n通算'+lost+'回目。':''));
+  $('oo').hidden=false}
+$('or').onclick=()=>{restart();$('oo').hidden=true};
 
-function hello(){say('助けていただいた鶴……\nではなく、旅の者です。お礼に反物を\n織ります。決して、見ないでくださいね。');wait()}
-draw(shown);look();hello();
-if(!back()&&done)end();
+$('em').onclick=()=>{$('oe').hidden=true;stop();draw(pct());say('では、続きを。\n……分かっていますね？')};
+function restart(){out=done=false;len=0;leftAt=0;run=[];hints=0;posted=false;total={u:0,h:0};idx={u:0,h:0};['left','len','done','total','out'].forEach(k=>put(k,null));anim++;stop();draw(0);look();hello()}
+$('ex').onclick=()=>{lost=0;put('lost',null);restart();$('oe').hidden=true};
+
+function hello(){say(lost?'また助けていただいた、\n別の旅の者です。\n決して、見ないでくださいね。':'助けていただいた鶴……\nではなく、旅の者です。お礼に反物を\n織ります。決して、見ないでくださいね。');wait()}
+$('go').innerHTML=FLY;draw(shown);look();hello();
+if(out)fled();else if(!back()&&done)end();
 })();
 </script>
 </body></html>
